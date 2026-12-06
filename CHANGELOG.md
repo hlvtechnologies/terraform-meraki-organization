@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.3.0](https://github.com/hlvtechnologies/terraform-meraki-organization/compare/v0.2.0...v0.3.0) (2026-12-06)
+
+
+### Bug Fixes
+
+* force release 0.3.0 via release-please config ([#9](https://github.com/hlvtechnologies/terraform-meraki-organization/issues/9)) ([b7bdc14](https://github.com/hlvtechnologies/terraform-meraki-organization/commit/b7bdc143808cfca6b0e721f3e9f11f7986072ccc))
+
 ## [0.2.0](https://github.com/hlvtechnologies/terraform-meraki-organization/compare/v0.1.0...v0.2.0) (2026-12-06)
 
 
