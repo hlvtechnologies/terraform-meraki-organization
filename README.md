@@ -7,7 +7,7 @@ OpenTofu/Terraform module that creates a [Cisco Meraki organization](https://dev
 ```hcl
 module "meraki_organization" {
   source  = "hlvtechnologies/organization"
-  version = "~> 0.2"
+  version = "~> 0.3"
 
   org_name               = "Example Organization"
   org_management_details = []
