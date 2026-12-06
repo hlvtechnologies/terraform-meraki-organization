@@ -109,3 +109,35 @@ variable "vpn_firewall_rules" {
   description = "Organization site-to-site VPN firewall rules (excluding the default rule); null leaves them unmanaged"
   default     = null
 }
+
+variable "third_party_vpn_peers" {
+  type = list(object({
+    name                              = string
+    private_subnets                   = list(string)
+    peer_id                           = optional(string) # existing peers: keep the dashboard ID so updates don't recreate the peer
+    public_ip                         = optional(string)
+    public_hostname                   = optional(string)
+    remote_id                         = optional(string)
+    local_id                          = optional(string)
+    ike_version                       = optional(string, "2")
+    network_tags                      = optional(list(string), ["all"])
+    network_ids                       = optional(list(string))
+    is_route_based                    = optional(bool, false)
+    ipsec_policies_preset             = optional(string, "default")
+    priority_in_group                 = optional(number)
+    group_number                      = optional(number)
+    group_failover_direct_to_internet = optional(bool)
+    group_active_active_tunnel        = optional(bool)
+    secret_version                    = number # change to push a new secret (e.g. derived from the secret store's version)
+  }))
+  description = "Organization third-party (non-Meraki) site-to-site VPN peers, in API order; null leaves them unmanaged. Secrets go in third_party_vpn_peer_secrets."
+  default     = null
+}
+
+variable "third_party_vpn_peer_secrets" {
+  type        = map(string)
+  description = "Pre-shared keys keyed by third-party VPN peer name. Ephemeral: never stored in state or plans."
+  default     = {}
+  sensitive   = true
+  ephemeral   = true
+}
