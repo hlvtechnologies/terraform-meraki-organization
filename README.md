@@ -32,7 +32,7 @@ module "meraki_organization" {
 
 | Name | Version |
 | ---- | ------- |
-| <a name="requirement_terraform"></a> [terraform](#requirement\_terraform) | >= 1.10.0 |
+| <a name="requirement_terraform"></a> [terraform](#requirement\_terraform) | >= 1.11.0 |
 | <a name="requirement_meraki"></a> [meraki](#requirement\_meraki) | >= 1.9.0 |
 
 ## Providers
@@ -49,6 +49,7 @@ No modules.
 
 | Name | Type |
 | ---- | ---- |
+| [meraki_appliance_third_party_vpn_peers.this](https://registry.terraform.io/providers/ciscodevnet/meraki/latest/docs/resources/appliance_third_party_vpn_peers) | resource |
 | [meraki_appliance_vpn_firewall_rules.this](https://registry.terraform.io/providers/ciscodevnet/meraki/latest/docs/resources/appliance_vpn_firewall_rules) | resource |
 | [meraki_organization.this](https://registry.terraform.io/providers/ciscodevnet/meraki/latest/docs/resources/organization) | resource |
 | [meraki_organization_admin.this](https://registry.terraform.io/providers/ciscodevnet/meraki/latest/docs/resources/organization_admin) | resource |
@@ -68,6 +69,8 @@ No modules.
 | <a name="input_policy_objects"></a> [policy\_objects](#input\_policy\_objects) | Policy objects keyed by name | <pre>map(object({<br/>    category  = optional(string, "network")<br/>    type      = string<br/>    cidr      = optional(string)<br/>    fqdn      = optional(string)<br/>    ip        = optional(string)<br/>    mask      = optional(string)<br/>    group_ids = optional(list(string), [])<br/>  }))</pre> | `{}` | no |
 | <a name="input_saml_roles"></a> [saml\_roles](#input\_saml\_roles) | SAML roles keyed by role name | <pre>map(object({<br/>    org_access = string<br/>    networks = optional(list(object({<br/>      id     = string<br/>      access = string<br/>    })), [])<br/>    tags = optional(list(object({<br/>      tag    = string<br/>      access = string<br/>    })), [])<br/>  }))</pre> | `{}` | no |
 | <a name="input_snmp"></a> [snmp](#input\_snmp) | Organization SNMP settings (v3 credentials are not managed); null leaves them unmanaged | <pre>object({<br/>    v2c_enabled = optional(bool, false)<br/>    v3_enabled  = optional(bool, false)<br/>    peer_ips    = optional(list(string), [])<br/>  })</pre> | `null` | no |
+| <a name="input_third_party_vpn_peer_secrets"></a> [third\_party\_vpn\_peer\_secrets](#input\_third\_party\_vpn\_peer\_secrets) | Pre-shared keys keyed by third-party VPN peer name. Ephemeral: never stored in state or plans. | `map(string)` | `{}` | no |
+| <a name="input_third_party_vpn_peers"></a> [third\_party\_vpn\_peers](#input\_third\_party\_vpn\_peers) | Organization third-party (non-Meraki) site-to-site VPN peers, in API order; null leaves them unmanaged. Secrets go in third\_party\_vpn\_peer\_secrets. | <pre>list(object({<br/>    name                              = string<br/>    private_subnets                   = list(string)<br/>    peer_id                           = optional(string) # existing peers: keep the dashboard ID so updates don't recreate the peer<br/>    public_ip                         = optional(string)<br/>    public_hostname                   = optional(string)<br/>    remote_id                         = optional(string)<br/>    local_id                          = optional(string)<br/>    ike_version                       = optional(string, "2")<br/>    network_tags                      = optional(list(string), ["all"])<br/>    network_ids                       = optional(list(string))<br/>    is_route_based                    = optional(bool, false)<br/>    ipsec_policies_preset             = optional(string, "default")<br/>    priority_in_group                 = optional(number)<br/>    group_number                      = optional(number)<br/>    group_failover_direct_to_internet = optional(bool)<br/>    group_active_active_tunnel        = optional(bool)<br/>    secret_version                    = number # change to push a new secret (e.g. derived from the secret store's version)<br/>  }))</pre> | `null` | no |
 | <a name="input_vpn_firewall_rules"></a> [vpn\_firewall\_rules](#input\_vpn\_firewall\_rules) | Organization site-to-site VPN firewall rules (excluding the default rule); null leaves them unmanaged | <pre>object({<br/>    syslog_default_rule = optional(bool) # not returned by the API; leave null unless you need to set it<br/>    rules = list(object({<br/>      comment        = optional(string)<br/>      policy         = string<br/>      protocol       = optional(string, "any")<br/>      src_cidr       = optional(string, "Any")<br/>      src_port       = optional(string, "Any")<br/>      dest_cidr      = optional(string, "Any")<br/>      dest_port      = optional(string, "Any")<br/>      syslog_enabled = optional(bool, false)<br/>    }))<br/>  })</pre> | `null` | no |
 
 ## Outputs

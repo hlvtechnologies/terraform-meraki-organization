@@ -71,3 +71,41 @@ resource "meraki_appliance_vpn_firewall_rules" "this" {
   syslog_default_rule = var.vpn_firewall_rules.syslog_default_rule
   rules               = var.vpn_firewall_rules.rules
 }
+
+# The API replaces the whole peer list on every write, so the secret must always be supplied:
+# it comes from the ephemeral third_party_vpn_peer_secrets input into secret_wo, so it never
+# lands in state or plans. Bump secret_version to push a rotated secret.
+resource "meraki_appliance_third_party_vpn_peers" "this" {
+  count = var.third_party_vpn_peers != null ? 1 : 0
+
+  organization_id = meraki_organization.this.id
+  peers = [
+    for p in var.third_party_vpn_peers : {
+      name                              = p.name
+      peer_id                           = p.peer_id
+      public_ip                         = p.public_ip
+      public_hostname                   = p.public_hostname
+      remote_id                         = p.remote_id
+      local_id                          = p.local_id
+      ike_version                       = p.ike_version
+      private_subnets                   = p.private_subnets
+      network_tags                      = p.network_tags
+      network_ids                       = p.network_ids
+      is_route_based                    = p.is_route_based
+      ipsec_policies_preset             = p.ipsec_policies_preset
+      priority_in_group                 = p.priority_in_group
+      group_number                      = p.group_number
+      group_failover_direct_to_internet = p.group_failover_direct_to_internet
+      group_active_active_tunnel        = p.group_active_active_tunnel
+      secret_wo                         = var.third_party_vpn_peer_secrets[p.name]
+      secret_wo_version                 = p.secret_version
+    }
+  ]
+
+  lifecycle {
+    precondition {
+      condition     = alltrue([for p in var.third_party_vpn_peers : contains(keys(var.third_party_vpn_peer_secrets), p.name)])
+      error_message = "Every third-party VPN peer needs a secret in third_party_vpn_peer_secrets; the API would otherwise overwrite it."
+    }
+  }
+}
