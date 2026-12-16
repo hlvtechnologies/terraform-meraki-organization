@@ -81,24 +81,33 @@ resource "meraki_appliance_third_party_vpn_peers" "this" {
   organization_id = meraki_organization.this.id
   peers = [
     for p in var.third_party_vpn_peers : {
-      name                              = p.name
-      peer_id                           = p.peer_id
-      public_ip                         = p.public_ip
-      public_hostname                   = p.public_hostname
-      remote_id                         = p.remote_id
-      local_id                          = p.local_id
-      ike_version                       = p.ike_version
-      private_subnets                   = p.private_subnets
-      network_tags                      = p.network_tags
-      network_ids                       = p.network_ids
-      is_route_based                    = p.is_route_based
-      ipsec_policies_preset             = p.ipsec_policies_preset
-      priority_in_group                 = p.priority_in_group
-      group_number                      = p.group_number
-      group_failover_direct_to_internet = p.group_failover_direct_to_internet
-      group_active_active_tunnel        = p.group_active_active_tunnel
-      secret_wo                         = var.third_party_vpn_peer_secrets[p.name]
-      secret_wo_version                 = p.secret_version
+      name                                    = p.name
+      peer_id                                 = p.peer_id
+      public_ip                               = p.public_ip
+      public_hostname                         = p.public_hostname
+      remote_id                               = p.remote_id
+      local_id                                = p.local_id
+      ike_version                             = p.ike_version
+      private_subnets                         = p.private_subnets
+      network_tags                            = p.network_tags
+      network_ids                             = p.network_ids
+      is_route_based                          = p.is_route_based
+      ipsec_policies_preset                   = p.ipsec_policies == null ? p.ipsec_policies_preset : null
+      ipsec_policies_ike_cipher_algo          = try(p.ipsec_policies.ike_cipher_algo, null)
+      ipsec_policies_ike_auth_algo            = try(p.ipsec_policies.ike_auth_algo, null)
+      ipsec_policies_ike_prf_algo             = try(p.ipsec_policies.ike_prf_algo, null)
+      ipsec_policies_ike_diffie_hellman_group = try(p.ipsec_policies.ike_diffie_hellman_group, null)
+      ipsec_policies_ike_lifetime             = try(p.ipsec_policies.ike_lifetime, null)
+      ipsec_policies_child_cipher_algo        = try(p.ipsec_policies.child_cipher_algo, null)
+      ipsec_policies_child_auth_algo          = try(p.ipsec_policies.child_auth_algo, null)
+      ipsec_policies_child_pfs_group          = try(p.ipsec_policies.child_pfs_group, null)
+      ipsec_policies_child_lifetime           = try(p.ipsec_policies.child_lifetime, null)
+      priority_in_group                       = p.priority_in_group
+      group_number                            = p.group_number
+      group_failover_direct_to_internet       = p.group_failover_direct_to_internet
+      group_active_active_tunnel              = p.group_active_active_tunnel
+      secret_wo                               = var.third_party_vpn_peer_secrets[p.name]
+      secret_wo_version                       = p.secret_version
     }
   ]
 
