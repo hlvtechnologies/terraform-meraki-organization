@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.4.0](https://github.com/hlvtechnologies/terraform-meraki-organization/compare/v0.3.0...v0.4.0) (2026-12-16)
+
+
+### Features
+
+* custom IPsec policies for third-party VPN peers ([#12](https://github.com/hlvtechnologies/terraform-meraki-organization/issues/12)) ([3e4cc2c](https://github.com/hlvtechnologies/terraform-meraki-organization/commit/3e4cc2cb663934c6ed4e0a17513e7aeb298d01b8))
+
 ## [0.3.0](https://github.com/hlvtechnologies/terraform-meraki-organization/compare/v0.2.0...v0.3.0) (2026-12-06)
 
 
