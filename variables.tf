@@ -112,18 +112,29 @@ variable "vpn_firewall_rules" {
 
 variable "third_party_vpn_peers" {
   type = list(object({
-    name                              = string
-    private_subnets                   = list(string)
-    peer_id                           = optional(string) # existing peers: keep the dashboard ID so updates don't recreate the peer
-    public_ip                         = optional(string)
-    public_hostname                   = optional(string)
-    remote_id                         = optional(string)
-    local_id                          = optional(string)
-    ike_version                       = optional(string, "2")
-    network_tags                      = optional(list(string), ["all"])
-    network_ids                       = optional(list(string))
-    is_route_based                    = optional(bool, false)
-    ipsec_policies_preset             = optional(string, "default")
+    name                  = string
+    private_subnets       = list(string)
+    peer_id               = optional(string) # existing peers: keep the dashboard ID so updates don't recreate the peer
+    public_ip             = optional(string)
+    public_hostname       = optional(string)
+    remote_id             = optional(string)
+    local_id              = optional(string)
+    ike_version           = optional(string, "2")
+    network_tags          = optional(list(string), ["all"])
+    network_ids           = optional(list(string))
+    is_route_based        = optional(bool, false)
+    ipsec_policies_preset = optional(string, "default") # ignored when ipsec_policies is set
+    ipsec_policies = optional(object({                  # custom policies instead of a preset
+      ike_cipher_algo          = list(string)
+      ike_auth_algo            = list(string)
+      ike_prf_algo             = optional(list(string), ["default"])
+      ike_diffie_hellman_group = list(string)
+      ike_lifetime             = optional(number, 28800)
+      child_cipher_algo        = list(string)
+      child_auth_algo          = list(string)
+      child_pfs_group          = list(string)
+      child_lifetime           = optional(number, 3600)
+    }))
     priority_in_group                 = optional(number)
     group_number                      = optional(number)
     group_failover_direct_to_internet = optional(bool)
@@ -132,6 +143,21 @@ variable "third_party_vpn_peers" {
   }))
   description = "Organization third-party (non-Meraki) site-to-site VPN peers, in API order; null leaves them unmanaged. Secrets go in third_party_vpn_peer_secrets."
   default     = null
+
+  # MX 27.1 drops these for new or modified peers; refuse them in custom policies.
+  validation {
+    condition = alltrue([
+      for p in coalesce(var.third_party_vpn_peers, []) : p.ipsec_policies == null || length(setintersection(
+        toset(flatten([
+          p.ipsec_policies.ike_cipher_algo, p.ipsec_policies.ike_auth_algo, p.ipsec_policies.ike_prf_algo,
+          p.ipsec_policies.ike_diffie_hellman_group, p.ipsec_policies.child_cipher_algo,
+          p.ipsec_policies.child_auth_algo, p.ipsec_policies.child_pfs_group,
+        ])),
+        toset(["des", "tripledes", "md5", "prfmd5", "group1", "group2", "group5"]),
+      )) == 0
+    ])
+    error_message = "ipsec_policies must not use DES, 3DES, MD5 or DH groups 1, 2 or 5 (deprecated in MX 27.1)."
+  }
 }
 
 variable "third_party_vpn_peer_secrets" {
